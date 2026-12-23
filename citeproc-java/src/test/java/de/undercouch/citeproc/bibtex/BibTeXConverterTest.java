@@ -237,6 +237,15 @@ public class BibTeXConverterTest extends AbstractBibTeXTest {
         assertEquals("001946462110645", item.getPage());
     }
 
+    @Test
+    public void origdate() throws ParseException {
+        String entry = "@book{test, date = {2026}, origdate = {1990}}";
+        BibTeXDatabase db = new BibTeXParser().parse(new StringReader(entry));
+        CSLItemData item = new BibTeXConverter().toItemData(db).get("test");
+        assertEquals("1990", item.getOriginalDate().getRaw());
+        assertEquals("2026", item.getIssued().getRaw());
+    }
+
     /**
      * Check if the 'urldate' of a webpage is correctly mapped to the CSL
      * accessed field.

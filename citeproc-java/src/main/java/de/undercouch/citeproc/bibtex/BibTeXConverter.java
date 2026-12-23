@@ -75,6 +75,7 @@ public class BibTeXConverter {
     private static final String FIELD_NOTE = "note";
     private static final String FIELD_NUMBER = "number";
     private static final String FIELD_ORGANIZATION = "organization";
+    private static final String FIELD_ORIGDATE = "origdate";
     private static final String FIELD_PAGES = "pages";
     private static final String FIELD_PUBLISHER = "publisher";
     private static final String FIELD_REVISION = "revision";
@@ -322,6 +323,10 @@ public class BibTeXConverter {
         }
         builder.issued(date);
         builder.eventDate(date);
+
+        if (entries.containsKey(FIELD_ORIGDATE)) {
+            builder.originalDate(DateParser.toDate(entries.get(FIELD_ORIGDATE)));
+        }
 
         // 'urldate' is the access date in biblatex as defined in
         // https://ctan.kako-dev.de/macros/latex/contrib/biblatex/doc/biblatex.pdf
