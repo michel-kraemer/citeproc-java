@@ -47,7 +47,8 @@ public class CSLUtils {
     }
 
     /**
-     * Reads a string from a stream. Closes the stream after reading.
+     * Reads a string from a stream. Closes the stream after reading. A leading
+     * byte order mark is removed.
      * @param is the stream
      * @param encoding the character encoding
      * @return the string
@@ -60,6 +61,10 @@ public class CSLUtils {
             int read;
             while ((read = is.read(buf)) >= 0) {
                 sb.append(new String(buf, 0, read, encoding));
+            }
+            // XML parsers reading from a string do not accept a byte order mark
+            if (sb.length() > 0 && sb.charAt(0) == '\uFEFF') {
+                sb.deleteCharAt(0);
             }
             return sb.toString();
         } finally {
