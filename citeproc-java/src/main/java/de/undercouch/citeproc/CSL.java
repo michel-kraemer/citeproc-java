@@ -427,11 +427,24 @@ public class CSL {
         return canFormatBibliographies(ss);
     }
 
-    private static SStyle loadStyle(String style) throws IOException {
+    /**
+     * Creates a document builder for parsing styles and locales. Document type
+     * declarations are rejected to prevent XML external entity (XXE) attacks.
+     * @return the document builder
+     * @throws ParserConfigurationException if the XML parser could not be created
+     */
+    private static DocumentBuilder newDocumentBuilder()
+            throws ParserConfigurationException {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl",
+                true);
+        return factory.newDocumentBuilder();
+    }
+
+    private static SStyle loadStyle(String style) throws IOException {
         DocumentBuilder builder;
         try {
-            builder = factory.newDocumentBuilder();
+            builder = newDocumentBuilder();
         } catch (ParserConfigurationException e) {
             throw new IOException("Could not create document builder", e);
         }
@@ -529,8 +542,7 @@ public class CSL {
      */
     public static String getIndependentParentLink(String style)
             throws ParserConfigurationException, IOException, SAXException {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        DocumentBuilder builder = factory.newDocumentBuilder();
+        DocumentBuilder builder = newDocumentBuilder();
         InputSource src = new InputSource(new StringReader(style));
         Document doc = builder.parse(src);
         NodeList links = doc.getElementsByTagName("link");
@@ -550,10 +562,9 @@ public class CSL {
     }
 
     private static LLocale loadLocale(String strLocale) throws IOException {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         DocumentBuilder builder;
         try {
-            builder = factory.newDocumentBuilder();
+            builder = newDocumentBuilder();
         } catch (ParserConfigurationException e) {
             throw new IOException("Could not create document builder", e);
         }
